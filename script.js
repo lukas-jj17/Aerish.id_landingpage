@@ -1,11 +1,11 @@
 /**
  * ============================================================================
  * AERISH OFFICIAL LANDING PAGE — SCRIPT.JS
- * Fitur Interaktif Lengkap & Responsif untuk HP, iPad, dan Desktop:
- * 1. Katalog Card Baju Interaktif (Klik Card -> Buka Modal Deskripsi)
- * 2. Filter Kategori & Live Search Real-Time
- * 3. Modal Interaktif (Zoom Gambar, Pilih Ukuran Dinamis, Navigasi Prev/Next)
- * 4. Studio Simulasi FREE CUSTOM Kaos Live (Ganti Warna, Ketik Lirik, Pilih Font)
+ * Fitur Interaktif Lengkap & Terintegrasi Backend API (/api/products):
+ * 1. Sinkronisasi Katalog Dinamis dari Panel Admin (Card, Filter, Hero, Footer)
+ * 2. Katalog Card Baju Interaktif (Klik Card -> Buka Modal Deskripsi)
+ * 3. Filter Kategori & Live Search Real-Time
+ * 4. Modal Interaktif (Zoom Gambar, Pilih Ukuran Dinamis, Navigasi Prev/Next)
  * 5. Kalkulator Rekomendasi Ukuran Pintar (Smart Size Finder)
  * 6. Animasi Scroll Reveal & Auto-Preview Hero
  * ============================================================================
@@ -13,11 +13,11 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   /* --------------------------------------------------------------------------
-   * 1. DATA KATALOG 7 PRODUK RESMI AERISH (aerish.id)
+   * 1. STATE DATA KATALOG BAJU AERISH (DEFAULT FALLBACK + SINKRONISASI API)
    * -------------------------------------------------------------------------- */
-  const SELLER_WHATSAPP = '6289672649620';
+  let SELLER_WHATSAPP = '6289672649620';
 
-  const PRODUCT_ORDER = [
+  let PRODUCT_ORDER = [
     'backburner',
     'wave-to-earth',
     'lala-lost-you',
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'free-custom',
   ];
 
-  const PRODUCT_VARIANTS = {
+  let PRODUCT_VARIANTS = {
     backburner: {
       id: 'backburner',
       name: 'KAOS BACKBURNER NIKI',
@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Cocok untuk Pria & Wanita)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/f92eae2a.jpg',
       shopeeUrl: 'https://shopee.co.id/KAOS-UNISEX-NIKI-BACKBURNER-i.1701437093.52662231580',
     },
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Nyaman untuk Aktivitas Harian)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/1fa584a4.jpg',
       shopeeUrl: 'https://shopee.co.id/KAOS-UNISEX-WAVE-TO-EARTH-LOVE-i.1701437093.45562164763',
     },
@@ -70,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Cocok untuk Pria & Wanita)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/b3e6b32e.jpg',
       shopeeUrl: 'https://shopee.co.id/NIKI-LA-LA-LOST-YOU-KAOS-UNISEX-i.1701437093.57109787656',
     },
@@ -85,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Cocok untuk Pria & Wanita)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/cbb851cb.jpg',
       shopeeUrl: 'https://shopee.co.id/HINDIA-KIDS-KAOS-UNISEX-i.1701437093.43530530555',
     },
@@ -100,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Cocok untuk Pria & Wanita)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/02ce0707.jpg',
       shopeeUrl: 'https://shopee.co.id/HINDIA-MEMBASUH-KAOS-UNISEX-i.1701437093.45409807789',
     },
@@ -115,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Potongan: Relaxed Unisex Fit (Cocok untuk Pria & Wanita)',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/60c93ba0.jpg',
       shopeeUrl: 'https://shopee.co.id/HINDIA-MEMBASUH-2-KAOS-UNISEX-i.1701437093.57209787779',
     },
@@ -130,10 +136,19 @@ document.addEventListener('DOMContentLoaded', () => {
         '✔ Konsultasi Desain Mudah via WhatsApp Resmi AERISH',
         '✔ Ukuran Tersedia: S, M, L, XL, XXL',
       ],
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       image: 'assets/40765cd1.jpg',
       shopeeUrl: 'https://shopee.co.id/KAOS-UNISEX-CUSTOM-i.1701437093.44484763439',
     },
   };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   /* --------------------------------------------------------------------------
    * 2. STICKY NAVBAR, MOBILE MENU & SCROLL REVEAL ANIMATION
@@ -162,23 +177,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // IntersectionObserver untuk animasi kemunculan elemen saat di-scroll di HP/iPad/Desktop
-  const revealElements = document.querySelectorAll('.reveal-item');
+  let revealObserver = null;
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
+    revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('revealed');
-            observer.unobserve(entry.target);
+            revealObserver.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.12 }
     );
-    revealElements.forEach((el) => observer.observe(el));
+    document.querySelectorAll('.reveal-item').forEach((el) => revealObserver.observe(el));
   } else {
-    revealElements.forEach((el) => el.classList.add('revealed'));
+    document.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('revealed'));
   }
 
   /* --------------------------------------------------------------------------
@@ -186,22 +200,27 @@ document.addEventListener('DOMContentLoaded', () => {
    * -------------------------------------------------------------------------- */
   const heroFeaturedImg = document.getElementById('hero-featured-img');
   const heroActiveTitle = document.getElementById('hero-active-title');
-  const heroMiniBtns = document.querySelectorAll('.hero__mini-btn');
+  const heroMiniThumbsContainer = document.getElementById('hero-mini-thumbs');
 
-  heroMiniBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+  if (heroMiniThumbsContainer) {
+    heroMiniThumbsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hero__mini-btn');
+      if (!btn) return;
+
       const newImg = btn.getAttribute('data-hero-img');
       const variantId = btn.getAttribute('data-variant-id');
       const titleText = btn.getAttribute('data-title');
 
-      heroMiniBtns.forEach((b) => b.classList.remove('active'));
+      heroMiniThumbsContainer
+        .querySelectorAll('.hero__mini-btn')
+        .forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
 
       if (heroActiveTitle && titleText) {
         heroActiveTitle.textContent = titleText;
       }
 
-      if (heroFeaturedImg) {
+      if (heroFeaturedImg && newImg) {
         heroFeaturedImg.style.opacity = '0.3';
         heroFeaturedImg.setAttribute('data-variant-id', variantId);
         setTimeout(() => {
@@ -210,33 +229,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 120);
       }
     });
-  });
+  }
 
   if (heroFeaturedImg) {
     heroFeaturedImg.addEventListener('click', () => {
-      const activeVar = heroFeaturedImg.getAttribute('data-variant-id') || 'backburner';
-      openProductDetailModal(activeVar);
+      const activeVar = heroFeaturedImg.getAttribute('data-variant-id') || PRODUCT_ORDER[0];
+      if (activeVar) openProductDetailModal(activeVar);
     });
   }
 
   /* --------------------------------------------------------------------------
    * 4. FILTER KATEGORI & LIVE SEARCH KATALOG BAJU (#produk)
    * -------------------------------------------------------------------------- */
-  const filterPills = document.querySelectorAll('#catalog-filters .filter-pill');
+  const catalogFiltersContainer = document.getElementById('catalog-filters');
   const searchInput = document.getElementById('catalog-search-input');
-  const productCards = document.querySelectorAll('.product-card');
+  const productCardsGrid = document.getElementById('product-cards-grid');
   const catalogEmpty = document.getElementById('catalog-empty');
+  const footerProductList = document.getElementById('footer-product-list');
 
   let activeFilter = 'all';
   let searchQuery = '';
 
   function filterCatalogCards() {
+    if (!productCardsGrid) return;
+    const cards = productCardsGrid.querySelectorAll('.product-card');
     let visibleCount = 0;
 
-    productCards.forEach((card) => {
+    cards.forEach((card) => {
       const category = card.getAttribute('data-category') || '';
       const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
-      const title = card.querySelector('.product-card__title').textContent.toLowerCase();
+      const titleEl = card.querySelector('.product-card__title');
+      const title = titleEl ? titleEl.textContent.toLowerCase() : '';
 
       const matchesCategory = activeFilter === 'all' || category === activeFilter;
       const matchesSearch =
@@ -259,19 +282,53 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  filterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      filterPills.forEach((p) => p.classList.remove('active'));
+  if (catalogFiltersContainer) {
+    catalogFiltersContainer.addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+
+      catalogFiltersContainer
+        .querySelectorAll('.filter-pill')
+        .forEach((p) => p.classList.remove('active'));
       pill.classList.add('active');
       activeFilter = pill.getAttribute('data-filter') || 'all';
       filterCatalogCards();
     });
-  });
+  }
 
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value.trim().toLowerCase();
       filterCatalogCards();
+    });
+  }
+
+  // Delegasi Klik & Keyboard pada Grid Card Baju -> Buka Modal Deskripsi
+  if (productCardsGrid) {
+    productCardsGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.product-card');
+      if (!card) return;
+      openProductDetailModal(card.dataset.variantId);
+    });
+
+    productCardsGrid.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.product-card');
+      if (!card) return;
+      e.preventDefault();
+      openProductDetailModal(card.dataset.variantId);
+    });
+  }
+
+  // Klik nama produk di Footer -> Scroll ke katalog & buka modal deskripsi
+  if (footerProductList) {
+    footerProductList.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-variant-id]');
+      if (!link) return;
+      const varId = link.getAttribute('data-variant-id');
+      if (varId && PRODUCT_VARIANTS[varId]) {
+        openProductDetailModal(varId);
+      }
     });
   }
 
@@ -320,8 +377,32 @@ document.addEventListener('DOMContentLoaded', () => {
     detailModalDesc.textContent = variant.desc;
 
     if (detailModalSpecs) {
-      detailModalSpecs.innerHTML = variant.specs.map((s) => `<li>${s}</li>`).join('');
+      detailModalSpecs.innerHTML = (variant.specs || [])
+        .map((s) => `<li>${escapeHtml(s)}</li>`)
+        .join('');
     }
+
+    // Tampilkan ukuran sesuai ketersediaan produk dari Admin Panel
+    const availableSizes =
+      Array.isArray(variant.sizes) && variant.sizes.length > 0
+        ? variant.sizes
+        : ['S', 'M', 'L', 'XL', 'XXL'];
+
+    if (!availableSizes.includes(currentModalSize)) {
+      currentModalSize = availableSizes.includes('L') ? 'L' : availableSizes[0];
+    }
+
+    modalSizeBtns.forEach((btn) => {
+      const sz = btn.getAttribute('data-size');
+      const isAvail = availableSizes.includes(sz);
+      btn.hidden = !isAvail;
+      const isSelected = sz === currentModalSize;
+      btn.classList.toggle('active', isSelected);
+      if (isSelected && modalSelectedSizeText) {
+        const dims = btn.getAttribute('data-dims') || '';
+        modalSelectedSizeText.textContent = `Size ${currentModalSize} — ${dims}`;
+      }
+    });
 
     if (detailModalShopee) {
       detailModalShopee.href = variant.shopeeUrl;
@@ -339,19 +420,6 @@ document.addEventListener('DOMContentLoaded', () => {
       modalImageZoomBox.classList.remove('zoomed');
     }
   }
-
-  // Klik Card Baju -> Buka Modal Deskripsi
-  productCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      openProductDetailModal(card.dataset.variantId);
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openProductDetailModal(card.dataset.variantId);
-      }
-    });
-  });
 
   // Klik Gambar di Modal untuk Zoom In / Out
   if (modalImageZoomBox) {
@@ -376,8 +444,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Navigasi Prev / Next Baju di dalam Modal
   function navigateModalProduct(direction) {
+    if (PRODUCT_ORDER.length === 0) return;
     const currentIndex = PRODUCT_ORDER.indexOf(currentModalVariantId);
-    const nextIndex = (currentIndex + direction + PRODUCT_ORDER.length) % PRODUCT_ORDER.length;
+    const baseIdx = currentIndex === -1 ? 0 : currentIndex;
+    const nextIndex = (baseIdx + direction + PRODUCT_ORDER.length) % PRODUCT_ORDER.length;
     openProductDetailModal(PRODUCT_ORDER[nextIndex]);
   }
 
@@ -408,7 +478,145 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* --------------------------------------------------------------------------
-   * 6. SMART SIZE FINDER INTERAKTIF (#size-finder)
+   * 6. SINKRONISASI DINAMIS KATALOG DARI BACKEND API (/api/products)
+   * -------------------------------------------------------------------------- */
+  async function syncCatalogFromBackend() {
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.products)) return;
+
+      // Update pengaturan kontak WhatsApp jika diubah dari Admin
+      if (data.settings && data.settings.whatsapp_number) {
+        SELLER_WHATSAPP = data.settings.whatsapp_number;
+      }
+
+      // Bangun ulang state PRODUCT_ORDER & PRODUCT_VARIANTS dari database
+      const nextOrder = [];
+      const nextVariants = {};
+
+      data.products.forEach((p) => {
+        nextOrder.push(p.slug);
+        nextVariants[p.slug] = {
+          id: p.slug,
+          name: p.name,
+          fullTitle: p.fullTitle,
+          category: p.collectionName,
+          desc: p.description,
+          specs: p.specs || [],
+          sizes: p.sizes || ['S', 'M', 'L', 'XL', 'XXL'],
+          image: p.imageUrl,
+          shopeeUrl: p.shopeeUrl,
+        };
+      });
+
+      PRODUCT_ORDER = nextOrder;
+      PRODUCT_VARIANTS = nextVariants;
+
+      // 1. Render Tombol Filter Kategori Dinamis (#catalog-filters)
+      if (catalogFiltersContainer && Array.isArray(data.categories)) {
+        const visibleCats = data.categories.filter((c) => c.count > 0);
+        if (activeFilter !== 'all' && !visibleCats.some((c) => c.slug === activeFilter)) {
+          activeFilter = 'all';
+        }
+
+        catalogFiltersContainer.innerHTML =
+          `<button type="button" class="filter-pill${activeFilter === 'all' ? ' active' : ''}" data-filter="all">Semua (${data.products.length})</button>` +
+          visibleCats
+            .map(
+              (c) =>
+                `<button type="button" class="filter-pill${activeFilter === c.slug ? ' active' : ''}" data-filter="${escapeHtml(c.slug)}">${escapeHtml(c.label)} (${c.count})</button>`
+            )
+            .join('');
+      }
+
+      // 2. Render Grid Card Baju Dinamis (#product-cards-grid)
+      if (productCardsGrid) {
+        productCardsGrid.innerHTML = data.products
+          .map(
+            (p) => `
+          <article
+            class="product-card${p.isCustomHighlight ? ' product-card--custom' : ''} reveal-item revealed"
+            data-variant-id="${escapeHtml(p.slug)}"
+            data-category="${escapeHtml(p.seriesSlug)}"
+            data-keywords="${escapeHtml(p.keywords || p.name)}"
+            tabindex="0"
+            role="button"
+            aria-label="Lihat deskripsi ${escapeHtml(p.name)}"
+          >
+            <div class="product-card__img-wrap">
+              <span class="product-card__tag${p.isCustomHighlight ? ' product-card__tag--accent' : ''}">${escapeHtml(p.seriesLabel)}</span>
+              <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="product-card__img" loading="lazy" />
+            </div>
+            <div class="product-card__body">
+              <div>
+                <h3 class="product-card__title">${escapeHtml(p.name)}</h3>
+                <p class="product-card__preview">${escapeHtml(p.previewText || 'Tekan card untuk membuka deskripsi lengkap & detail ukuran')}</p>
+              </div>
+              <div class="product-card__footer">
+                <span class="product-card__price">${escapeHtml(p.cardLabel || 'Kaos Unisex')}</span>
+                <span class="product-card__btn">Buka Deskripsi &rarr;</span>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+
+        filterCatalogCards();
+      }
+
+      // 3. Sinkronkan Pratinjau Hero Section (#hero-mini-thumbs)
+      if (heroMiniThumbsContainer && data.products.length > 0) {
+        const firstProd = data.products[0];
+        if (heroFeaturedImg) {
+          heroFeaturedImg.src = firstProd.imageUrl;
+          heroFeaturedImg.alt = `${firstProd.name} - AERISH`;
+          heroFeaturedImg.setAttribute('data-variant-id', firstProd.slug);
+        }
+        if (heroActiveTitle) {
+          heroActiveTitle.textContent = firstProd.name;
+        }
+
+        heroMiniThumbsContainer.innerHTML = data.products
+          .slice(0, 8)
+          .map(
+            (p, idx) => `
+          <button
+            type="button"
+            class="hero__mini-btn${idx === 0 ? ' active' : ''}"
+            data-hero-img="${escapeHtml(p.imageUrl)}"
+            data-variant-id="${escapeHtml(p.slug)}"
+            data-title="${escapeHtml(p.name)}"
+            title="${escapeHtml(p.name)}"
+          >
+            <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" />
+          </button>
+        `
+          )
+          .join('');
+      }
+
+      // 4. Sinkronkan Daftar Produk di Footer (#footer-product-list)
+      if (footerProductList && data.products.length > 0) {
+        footerProductList.innerHTML = data.products
+          .slice(0, 8)
+          .map(
+            (p) =>
+              `<li><a href="#produk" data-variant-id="${escapeHtml(p.slug)}">${escapeHtml(p.name)}</a></li>`
+          )
+          .join('');
+      }
+    } catch (_) {
+      // Tetap gunakan data bawaan jika dibuka secara offline via file:// tanpa server
+    }
+  }
+
+  syncCatalogFromBackend();
+
+  /* --------------------------------------------------------------------------
+   * 7. SMART SIZE FINDER INTERAKTIF (#size-finder)
    * -------------------------------------------------------------------------- */
   const heightSlider = document.getElementById('height-slider');
   const weightSlider = document.getElementById('weight-slider');

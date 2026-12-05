@@ -1,0 +1,14 @@
+{
+  "name": "aerish-official-store",
+  "version": "1.0.0",
+  "description": "AERISH Official Landing Page, Backend REST API & Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings database/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2"
+  }
+}

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — AERISH Official (aerish.id)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+  <div class="admin-shell">
+    <!-- ================= SIDEBAR NAVIGASI ================= -->
+    <aside class="admin-sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <img src="/assets/logo.jpg" alt="Logo AERISH" class="sidebar-brand__logo" />
+          <div>
+            <span class="sidebar-brand__title">AERISH</span>
+            <span class="sidebar-brand__sub">PANEL ADMIN RESMI</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Menu Panel Admin">
+          <button type="button" class="sidebar-nav__btn active" data-tab="catalog">
+            <span>👕</span>
+            <span>Katalog Baju</span>
+          </button>
+          <button type="button" class="sidebar-nav__btn" data-tab="categories">
+            <span>🏷️</span>
+            <span>Kategori Series</span>
+          </button>
+          <button type="button" class="sidebar-nav__btn" data-tab="settings">
+            <span>⚙️</span>
+            <span>Pengaturan &amp; Akun</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-admin-info">
+          Masuk sebagai:
+          <strong id="sidebar-admin-name">Admin AERISH</strong>
+        </div>
+        <button type="button" class="btn btn--danger-soft btn--sm" id="sidebar-logout-btn">
+          Keluar dari Admin
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= AREA KONTEN UTAMA ================= -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar__title">
+          <h1 id="topbar-heading">Manajemen Katalog Baju</h1>
+          <p id="topbar-subtitle">Tambah koleksi kaos baru, ubah deskripsi, atau atur urutan tampilan di website utama.</p>
+        </div>
+
+        <div class="admin-topbar__actions">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--outline">
+            🌐 Lihat Website Utama
+          </a>
+          <button type="button" class="btn btn--accent" id="open-add-modal-btn">
+            + Tambah Baju Baru
+          </button>
+          <button type="button" class="btn btn--danger-soft btn--sm" id="topbar-logout-btn" title="Keluar">
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <!-- ==============================================================
+             TAB 1: MANAJEMEN KATALOG BAJU
+             ============================================================== -->
+        <section class="tab-section" id="tab-catalog">
+          <!-- Kartu Statistik -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div>
+                <span class="stat-card__label">Total Koleksi Baju</span>
+                <strong class="stat-card__value" id="stat-total">0</strong>
+              </div>
+              <div class="stat-card__icon">👕</div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <span class="stat-card__label">Tampil di Website</span>
+                <strong class="stat-card__value" id="stat-active">0</strong>
+              </div>
+              <div class="stat-card__icon">✅</div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <span class="stat-card__label">Disembunyikan / Habis</span>
+                <strong class="stat-card__value" id="stat-hidden">0</strong>
+              </div>
+              <div class="stat-card__icon">🙈</div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <span class="stat-card__label">Kategori Series</span>
+                <strong class="stat-card__value" id="stat-categories">0</strong>
+              </div>
+              <div class="stat-card__icon">🏷️</div>
+            </div>
+          </div>
+
+          <!-- Tabel / Daftar Baju -->
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div class="toolbar-filters">
+                <select id="admin-filter-category" class="form-select" style="max-width: 210px;">
+                  <option value="all">Semua Kategori Series</option>
+                </select>
+
+                <select id="admin-filter-status" class="form-select" style="max-width: 190px;">
+                  <option value="all">Semua Status</option>
+                  <option value="active">Aktif (Tampil)</option>
+                  <option value="hidden">Disembunyikan</option>
+                </select>
+              </div>
+
+              <div class="toolbar-search">
+                <input
+                  type="search"
+                  id="admin-search-input"
+                  class="form-input"
+                  placeholder="Cari nama kaos di katalog..."
+                />
+              </div>
+            </div>
+
+            <div class="admin-products-list" id="admin-products-list">
+              <div class="empty-state">Memuat data katalog...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 2: MANAJEMEN KATEGORI SERIES
+             ============================================================== -->
+        <section class="tab-section" id="tab-categories" hidden>
+          <div class="grid-2-cols">
+            <div class="section-box">
+              <h3>Tambah Kategori / Series Baru</h3>
+              <p class="section-box__desc">
+                Buat filter seri baru (misalnya: <em>Taylor Swift Series</em>, <em>Feast Series</em>, atau <em>LANY Series</em>) yang akan otomatis muncul sebagai tombol filter di halaman utama.
+              </p>
+
+              <form id="add-category-form">
+                <div class="form-group">
+                  <label for="cat-label" class="form-label">Nama Tombol Filter Kategori</label>
+                  <input
+                    type="text"
+                    id="cat-label"
+                    class="form-input"
+                    placeholder="Contoh: Feast Series"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="cat-badge" class="form-label">
+                    Teks Badge di Pojok Foto Card <small>(Opsional)</small>
+                  </label>
+                  <input
+                    type="text"
+                    id="cat-badge"
+                    class="form-input"
+                    placeholder="Contoh: Feast Series"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="size-check-pill">
+                    <input type="checkbox" id="cat-accent" />
+                    <span>Gunakan Warna Badge Spesial Oranye (seperti Free Custom)</span>
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">
+                  + Simpan Kategori Baru
+                </button>
+              </form>
+            </div>
+
+            <div class="section-box">
+              <h3>Daftar Kategori Series Aktif</h3>
+              <p class="section-box__desc">
+                Kategori yang sedang dipakai oleh produk tidak dapat dihapus sebelum produknya dipindahkan.
+              </p>
+              <div class="category-list" id="admin-categories-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==============================================================
+             TAB 3: PENGATURAN KONTAK TOKO & PASSWORD ADMIN
+             ============================================================== -->
+        <section class="tab-section" id="tab-settings" hidden>
+          <div class="grid-2-cols">
+            <div class="section-box">
+              <h3>Pengaturan Link &amp; Kontak Resmi AERISH</h3>
+              <p class="section-box__desc">
+                Nomor WhatsApp dan link akun resmi ini digunakan pada tombol tanya produk dan bagian footer website.
+              </p>
+
+              <form id="settings-form">
+                <div class="form-group">
+                  <label for="setting-wa" class="form-label">
+                    Nomor WhatsApp Business <small>(Format angka kode negara: 628...)</small>
+                  </label>
+                  <input type="text" id="setting-wa" class="form-input" placeholder="6289672649620" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="setting-shopee" class="form-label">Link Toko Shopee Utama</label>
+                  <input type="url" id="setting-shopee" class="form-input" placeholder="https://shopee.co.id/aerish.id" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="setting-ig" class="form-label">Link Instagram Resmi</label>
+                  <input type="url" id="setting-ig" class="form-input" placeholder="https://www.instagram.com/aerish.idd" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="setting-tt" class="form-label">Link TikTok Resmi</label>
+                  <input type="url" id="setting-tt" class="form-input" placeholder="https://www.tiktok.com/@aerish.idd" required />
+                </div>
+
+                <button type="submit" class="btn btn--primary">Simpan Pengaturan Kontak</button>
+              </form>
+            </div>
+
+            <div class="section-box">
+              <h3>Keamanan &amp; Ubah Password Admin</h3>
+              <p class="section-box__desc">
+                Perbarui nama tampilan dan password akun Admin Anda secara berkala.
+              </p>
+
+              <form id="password-form">
+                <div class="form-group">
+                  <label for="admin-display-name" class="form-label">Nama Tampilan Admin</label>
+                  <input type="text" id="admin-display-name" class="form-input" placeholder="Admin Resmi AERISH" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="current-password" class="form-label">Password Saat Ini</label>
+                  <input type="password" id="current-password" class="form-input" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="new-password" class="form-label">Password Baru <small>(Min. 6 karakter)</small></label>
+                  <input type="password" id="new-password" class="form-input" minlength="6" required />
+                </div>
+
+                <button type="submit" class="btn btn--accent">Perbarui Password Admin</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL FORM TAMBAH / EDIT BAJU + LIVE PREVIEW CARD
+       ==================================================================== -->
+  <div class="modal-backdrop" id="product-modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Tambah Koleksi Baju Baru</h2>
+        <button type="button" class="modal-close" id="close-product-modal-btn" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="product-form" enctype="multipart/form-data">
+        <input type="hidden" id="prod-id" />
+        <input type="hidden" id="prod-existing-image" />
+
+        <div class="modal-body-split">
+          <!-- Kolom Kiri: Input Form Baju -->
+          <div>
+            <div class="form-group">
+              <label class="form-label">Foto Produk Baju <small>(JPG, PNG, WEBP maks. 8MB)</small></label>
+              <div class="upload-dropzone" id="upload-dropzone">
+                <input type="file" id="prod-image-file" accept="image/*" hidden />
+                <div class="upload-dropzone__title">📸 Klik atau Tarik Foto Baju ke Sini</div>
+                <div class="upload-dropzone__hint" id="upload-filename-hint">
+                  Pilih gambar resolusi jelas agar tampilan di katalog tajam
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prod-name" class="form-label">Nama Baju di Card *</label>
+                <input
+                  type="text"
+                  id="prod-name"
+                  class="form-input"
+                  placeholder="Contoh: KAOS TAROT HINDIA"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-series" class="form-label">Kategori / Series *</label>
+                <select id="prod-series" class="form-select" required></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prod-series-label" class="form-label">Teks Badge di Pojok Foto</label>
+                <input
+                  type="text"
+                  id="prod-series-label"
+                  class="form-input"
+                  placeholder="Contoh: Hindia Series"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-card-label" class="form-label">
+                  Label Bawah Card / Harga <small>(Misal: Kaos Unisex / Rp 125.000)</small>
+                </label>
+                <input
+                  type="text"
+                  id="prod-card-label"
+                  class="form-input"
+                  value="Kaos Unisex"
+                  placeholder="Kaos Unisex atau Rp 125.000"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prod-full-title" class="form-label">Judul Lengkap di Dalam Modal</label>
+                <input
+                  type="text"
+                  id="prod-full-title"
+                  class="form-input"
+                  placeholder="Otomatis mengikuti nama baju jika dikosongkan"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-collection" class="form-label">Sub-Judul Koleksi di Modal</label>
+                <input
+                  type="text"
+                  id="prod-collection"
+                  class="form-input"
+                  value="AERISH UNISEX COLLECTION"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prod-desc" class="form-label">Deskripsi Produk &amp; Cerita Desain / Lirik *</label>
+              <textarea
+                id="prod-desc"
+                class="form-textarea"
+                placeholder="Tuliskan deskripsi bahan, warna kaos, dan makna desain/lirik di sini..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="prod-specs" class="form-label">
+                Poin Spesifikasi Produk <small>(1 baris = 1 poin keunggulan ✔)</small>
+              </label>
+              <textarea
+                id="prod-specs"
+                class="form-textarea"
+                rows="4"
+                placeholder="Bahan: 100% Premium Cotton Soft & Breathable&#10;Sablon: High-Definition Print (Tajam & Awet)&#10;Potongan: Relaxed Unisex Fit"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Ukuran yang Tersedia:</label>
+              <div class="size-checkbox-group" id="prod-sizes-group">
+                <label class="size-check-pill"><input type="checkbox" value="S" checked /> S</label>
+                <label class="size-check-pill"><input type="checkbox" value="M" checked /> M</label>
+                <label class="size-check-pill"><input type="checkbox" value="L" checked /> L</label>
+                <label class="size-check-pill"><input type="checkbox" value="XL" checked /> XL</label>
+                <label class="size-check-pill"><input type="checkbox" value="XXL" checked /> XXL</label>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prod-shopee" class="form-label">Link Produk di Shopee</label>
+                <input
+                  type="url"
+                  id="prod-shopee"
+                  class="form-input"
+                  placeholder="https://shopee.co.id/aerish.id"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prod-keywords" class="form-label">
+                  Kata Kunci Pencarian <small>(Opsional)</small>
+                </label>
+                <input
+                  type="text"
+                  id="prod-keywords"
+                  class="form-input"
+                  placeholder="hitam black lirik hindia unisex"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <label class="size-check-pill">
+                <input type="checkbox" id="prod-active" checked />
+                <span>Tampilkan Langsung di Website</span>
+              </label>
+
+              <label class="size-check-pill">
+                <input type="checkbox" id="prod-highlight" />
+                <span>Highlight Card Spesial (Oranye)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Live Preview Card Baju -->
+          <div>
+            <div class="preview-box">
+              <span class="preview-box__label">✨ Pratinjau Card di Website Utama</span>
+              <article class="live-card" id="live-preview-card">
+                <div class="live-card__img-wrap">
+                  <span class="live-card__tag" id="preview-card-tag">AERISH Series</span>
+                  <img
+                    src="/assets/logo.jpg"
+                    alt="Pratinjau Produk"
+                    class="live-card__img"
+                    id="preview-card-img"
+                  />
+                </div>
+                <div class="live-card__body">
+                  <h3 class="live-card__title" id="preview-card-title">NAMA BAJU BARU</h3>
+                  <p class="live-card__preview" id="preview-card-sub">
+                    Tekan card untuk membuka deskripsi lengkap &amp; detail ukuran
+                  </p>
+                  <div class="live-card__footer">
+                    <span class="live-card__price" id="preview-card-label">Kaos Unisex</span>
+                    <span class="live-card__cta">Buka Deskripsi &rarr;</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn--outline" id="cancel-product-modal-btn">Batal</button>
+          <button type="submit" class="btn btn--accent" id="save-product-btn">
+            💾 Simpan Data Baju
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL KONFIRMASI HAPUS PRODUK
+       ==================================================================== -->
+  <div class="modal-backdrop" id="delete-modal-backdrop" hidden>
+    <div class="modal-dialog modal-dialog--sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>Hapus Baju dari Katalog?</h2>
+        <button type="button" class="modal-close" id="close-delete-modal-btn">&times;</button>
+      </div>
+      <div style="padding: 22px 24px;">
+        <p style="font-size: 0.92rem; color: #334155;">
+          Apakah Anda yakin ingin menghapus <strong id="delete-product-name">produk ini</strong> secara permanen?
+        </p>
+        <p style="font-size: 0.82rem; color: #64748b; margin-top: 8px;">
+          Tips: Jika stok hanya sedang kosong sementara, Anda cukup menekan tombol <strong>Sembunyikan</strong> tanpa perlu menghapus datanya.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--outline" id="cancel-delete-btn">Batal</button>
+        <button type="button" class="btn btn--danger" id="confirm-delete-btn">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Notifikasi Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

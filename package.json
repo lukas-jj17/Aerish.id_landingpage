@@ -1,14 +1,19 @@
 {
-  "name": "aerish-official-store",
+  "name": "aerish-id",
   "version": "1.0.0",
-  "description": "AERISH Official Landing Page, Backend REST API & Admin Panel",
+  "description": "AERISH Official Store, Admin Panel & Vercel Blob Backend",
   "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node --no-warnings server.js",
-    "seed": "node --no-warnings database/seed.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "dependencies": {
+    "@vercel/blob": "^2.3.1",
+    "@vercel/functions": "^3.10.0",
     "express": "^4.21.2",
-    "multer": "^1.4.5-lts.2"
+    "multer": "^2.5.0"
   }
 }
